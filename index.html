@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pocket Potions</title>
+<meta name="claude:search" content="A cozy potion shop game for phone or computer, drawn like a storybook cartoon. Grow magical plants, brew potions in a cauldron, sell them to fairy-tale customers and watch them transform, then decorate the shop, adopt pets and finish quests. A fan-made shop simulation and farming tycoon game in the spirit of a 2011 mobile game; progress saves on the device.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pocket Potions">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0d1b4c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Coustard:wght@400;900&family=Holtwood+One+SC&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="game" aria-label="Your potion shop"></canvas>
+
+<header id="hud" hidden>
+  <button data-act="shop:ing" class="pill coin" aria-label="Coins"><canvas data-ic="ui:coin" data-w="30"></canvas><b id="h-coin">0</b></button>
+  <button data-act="shop:plant" class="pill gem" aria-label="Gems"><canvas data-ic="ui:gem" data-w="30"></canvas><b id="h-gem">0</b></button>
+  <button data-act="levels" class="pill xp" aria-label="Level and experience"><i><u id="h-xpbar"></u></i><b id="h-xp">0 XP</b><span class="lv"><canvas data-ic="ui:xp" data-w="36"></canvas><em id="h-lv">1</em></span></button>
+  <button data-act="popinfo" class="pill pop" aria-label="Popularity"><i><u id="h-popbar"></u></i><b id="h-pop">0</b><canvas data-ic="ui:pop" data-w="30"></canvas></button>
+</header>
+
+<button id="quests" class="side" data-act="quests" hidden aria-label="Requests"><canvas data-ic="ui:bang" data-w="50"></canvas><span id="q-badge" hidden>!</span></button>
+<nav id="nav" hidden>
+  <button data-act="main"><canvas data-ic="ui:main" data-w="44"></canvas>Main</button>
+  <span></span>
+  <button data-act="edit"><canvas data-ic="ui:edit" data-w="44"></canvas>Edit</button>
+  <button data-act="shop"><canvas data-ic="ui:shop" data-w="44"></canvas>Shop</button>
+</nav>
+<div id="editbar" hidden></div>
+<div id="visitbar" hidden></div>
+<div id="tut" hidden><canvas data-ic="god:0" data-w="64" data-h="64" data-crop="1"></canvas><p id="tut-t"></p></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<main id="title">
+  <h1><span>Pocket</span><strong>Potions</strong></h1>
+  <button data-act="play" class="btn big" id="play">Play</button>
+  <button data-act="restore" class="btn plain" id="restore">I have a save code</button>
+</main>
+
+<div id="veil" hidden><section id="panel" role="dialog" aria-modal="true" aria-labelledby="p-title">
+  <h2 id="p-title"></h2><button class="x" data-act="close" aria-label="Close">&#x2715;</button>
+  <div id="p-body"></div><div id="p-foot"></div>
+</section></div>
+
+<script src="js/data.js"></script>
+<script src="js/art.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
