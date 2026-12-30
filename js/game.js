@@ -101,9 +101,10 @@ function harvest(it){ // goes straight into the pantry; nothing to pick up
   const a=cat(it.t),pet=a.cat==='pet',id=pet?'amulet':a.o.ing,n=a.o.n,p=pet?R.pets[it.i]:{x:it.x+.5,y:it.y+.5};
   addIng(id,n);it.at=Date.now()+dur(a.o.every);R.floats.push({x:p.x,y:p.y,h:62,s:'+'+n+' '+ING[id][0],c:'#fff',t:0,ic:'ing:'+id});burst(p.x,p.y,'spark',9,50);
   if(pet)sfx('pet');else{sfx('pluck');walkTo(it);ev('harvest','',n);} save(); }
-function drop(k,v,x,y,id){ const a=Math.random()*TAU,r=.35+Math.random()*.5; R.drops.push({k,v,id,x0:x,y0:y,x:clamp(x+Math.cos(a)*r,.3,V().N-.3),y:clamp(y+Math.sin(a)*r,.3,V().N-.3),t:0}); }
+function drop(k,v,x,y,id){ if(k!=='trash'){const d={k,v,id,x,y,h:{coin:44,xp:70,ing:96,gem:122}[k]};R.drops.push(d);take(d);return;}   // earnings go straight to the bank; only litter lands on the floor
+  const a=Math.random()*TAU,r=.35+Math.random()*.5; R.drops.push({k,v,id,x0:x,y0:y,x:clamp(x+Math.cos(a)*r,.3,V().N-.3),y:clamp(y+Math.sin(a)*r,.3,V().N-.3),t:0}); }
 function take(d){ const i=R.drops.indexOf(d);if(i<0)return;R.drops.splice(i,1); const lab={coin:'+'+d.v,xp:'+'+d.v+' XP',gem:'+1 gem',trash:'Tidy!',ing:'+1'}[d.k];
-  R.floats.push({x:d.x,y:d.y,h:20,s:lab,t:0,ic:d.k==='ing'?'ing:'+d.id:'ui:'+d.k,c:'#fff'});
+  R.floats.push({x:d.x,y:d.y,h:d.h||20,s:lab,t:0,ic:d.k==='ing'?'ing:'+d.id:'ui:'+d.k,c:'#fff'});
   if(d.k==='coin'){S.coins+=d.v;S.stats.took++;sfx('coin');}else if(d.k==='xp'){gainXp(d.v);sfx('xp');}else if(d.k==='gem'){S.gems++;sfx('xp');}else if(d.k==='ing'){addIng(d.id,1);sfx('pluck');}else{setPop(1);sfx('sweep');ev('clean','');}
   hud(); }
 const float=(it,s,c)=>R.floats.push({x:it.x+.5,y:it.y+.5,h:64,s,c,t:0});
@@ -295,7 +296,7 @@ const TUT=[
  ['In it goes! Give it a good stir. Tap the cauldron three times.',()=>S.items.some(i=>i.b&&i.b.s==='brew')||S.stats.brews>0],
  ["Now it bubbles away for half a minute. In a hurry? Tap the cauldron and spend a gem.",()=>S.items.some(caulDone)||S.stats.brews>0],
  ["It's ready! Tap the cauldron to bottle it. The bottles go straight on a table.",()=>S.stats.brews>0],
- ['Now watch the door. Customers drink, and something always happens! Tap the coins they drop.',()=>S.stats.took>=3],
+ ['Now watch the door. Customers drink, and something always happens! Their coins go straight into your bank.',()=>S.stats.took>=3],
 ];
 function tutStep(){ if(S.tut<TUT.length&&TUT[S.tut][1]()){S.tut++;tutShow();if(S.tut===TUT.length)save();} }
 function tutTarget(){ if(!S||S.tut>=TUT.length)return null; const I=f=>S.items.find(f),at=(i,h)=>{if(!i)return null;const p=P2(i.x+.5,i.y+.5);return[p[0],p[1]-h];};
