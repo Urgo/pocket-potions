@@ -8,11 +8,11 @@ const R={t:0,cust:[],drops:[],parts:[],floats:[],pets:{},keeper:{x:3.5,y:5.5,pat
 const V=()=>R.visit||S;
 
 /* ---------- save data ---------- */
-function newGame(){ return {v:1,name:'My Potion Shop',look:0,coins:800,gems:6,xp:0,pop:20,N:7,wall:'plank',floor:'wood',door:'oak',back:'night',
-  have:{wall:['plank'],floor:['wood'],door:['oak'],back:['night']},next:10,
+function newGame(){ return {v:1,name:'My Potion Shop',look:0,coins:800,gems:6,xp:0,pop:20,N:7,wall:'plank',floor:'wood',door:'oak',back:'night',sky:'clear',
+  have:{wall:['plank'],floor:['wood'],door:['oak'],back:['night'],sky:['clear','random']},next:10,
   items:[{i:1,t:'cauldron',x:3,y:3},{i:2,t:'table',x:5,y:1},{i:3,t:'p_thorn',x:1,y:1,at:0},{i:4,t:'window',w:0,x:2},{i:5,t:'portrait',w:1,x:3}],
   inv:{},ing:{},brewed:{},done:{},prog:{},stats:{served:0,brews:0,bottled:0,took:0},karma:0,gifts:{},friends:[],daily:'',tut:0,
-  set:{pace:'quick',spoil:0,sfx:1,music:1},last:Date.now()}; }
+  set:{pace:'quick',spoil:0,sfx:1,music:1,wx:1},last:Date.now()}; }
 const num=(v,a,b,d)=>{v=Number(v);return Number.isFinite(v)?clamp(v,a,b):d;};
 const str=(v,n)=>String(v==null?'':v).slice(0,n);
 function cleanItems(list,N){
@@ -27,13 +27,13 @@ function cleanItems(list,N){
   } return out;
 }
 function cleanRoom(o){ const N=Math.floor(num(o.N,7,12,7)), g=(T,v,d)=>own(T,v)?v:d;
-  return {name:str(o.name,28)||'A Potion Shop',look:Math.floor(num(o.look,0,KEEPERS.length-1,0)),lvl:Math.floor(num(o.lvl,1,99,1)),N,wall:g(WALLS,o.wall,'plank'),floor:g(FLOORS,o.floor,'wood'),door:g(DOORS,o.door,'oak'),back:g(BACKS,o.back,'night'),items:cleanItems(o.items,N)}; }
+  return {name:str(o.name,28)||'A Potion Shop',look:Math.floor(num(o.look,0,KEEPERS.length-1,0)),lvl:Math.floor(num(o.lvl,1,99,1)),N,wall:g(WALLS,o.wall,'plank'),floor:g(FLOORS,o.floor,'wood'),door:g(DOORS,o.door,'oak'),back:g(BACKS,o.back,'night'),sky:g(WEATHER,o.sky,'clear'),items:cleanItems(o.items,N)}; }
 const cleanMap=(m,T,max)=>{const o={};if(m&&typeof m==='object')for(const k in m)if(own(T,k)){const v=Math.floor(num(m[k],0,max,0));if(v)o[k]=v;}return o;};
 function cleanSave(o){
   if(!o||typeof o!=='object'||!Array.isArray(o.items))return null;
   const b=newGame(), r=cleanRoom(o), s={...b,...r}; delete s.lvl; s.next=s.items.length+1;
   s.coins=Math.floor(num(o.coins,0,1e9,0));s.gems=Math.floor(num(o.gems,0,1e6,0));s.xp=Math.floor(num(o.xp,0,1e7,0));s.pop=num(o.pop,0,1e5,20);s.karma=Math.floor(num(o.karma,0,1e6,0));
-  const T={wall:WALLS,floor:FLOORS,door:DOORS,back:BACKS};
+  const T={wall:WALLS,floor:FLOORS,door:DOORS,back:BACKS,sky:WEATHER};
   for(const k in T)s.have[k]=[...new Set([...b.have[k],...(Array.isArray(o.have&&o.have[k])?o.have[k]:[]).filter(v=>own(T[k],v)),s[k]])];
   s.inv=cleanMap(o.inv,CAT,999);s.ing=cleanMap(o.ing,ING,1e5);s.brewed=cleanMap(o.brewed,POT,1e6);
   const Q=Object.fromEntries(QUESTS.map(q=>[q[0],1]));s.done=cleanMap(o.done,Q,1);s.prog=cleanMap(o.prog,Q,1e6);
@@ -41,14 +41,14 @@ function cleanSave(o){
   s.gifts={};if(o.gifts)for(const n of NEIGHBORS)if(o.gifts[n.id])s.gifts[n.id]=str(o.gifts[n.id],10);
   s.friends=(Array.isArray(o.friends)?o.friends:[]).slice(0,12).map(cleanRoom); s.friends.forEach((f,i)=>{const d=o.friends[i]&&o.friends[i].gift;if(d)f.gift=str(d,10);});
   s.daily=str(o.daily,10);s.tut=Math.floor(num(o.tut,0,99,0));
-  const e=o.set||{};s.set={pace:e.pace==='classic'?'classic':'quick',spoil:e.spoil?1:0,sfx:e.sfx?1:0,music:e.music?1:0};
+  const e=o.set||{};s.set={pace:e.pace==='classic'?'classic':'quick',spoil:e.spoil?1:0,sfx:e.sfx?1:0,music:e.music?1:0,wx:e.wx===0?0:1};
   s.last=num(o.last,0,4e12,Date.now()); return s;
 }
 function save(){ if(!S||!R.playing)return; S.last=Date.now(); try{const j=JSON.stringify({...S,items:S.items.filter(i=>!i.isNew)});localStorage.setItem(SAVE,j);storageOK=true;}catch(e){storageOK=false;} }
 function loadSave(){ try{return cleanSave(JSON.parse(localStorage.getItem(SAVE)));}catch(e){return null;} }
 const enc=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))), dec=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0))));
 const saveCode=()=>'PPSAVE-'+enc(S);
-const shopCode=()=>'PPSHOP-'+enc({name:S.name,look:S.look,lvl:level(),N:S.N,wall:S.wall,floor:S.floor,door:S.door,back:S.back,
+const shopCode=()=>'PPSHOP-'+enc({name:S.name,look:S.look,lvl:level(),N:S.N,wall:S.wall,floor:S.floor,door:S.door,back:S.back,sky:S.sky,
   items:S.items.map(i=>{const o={t:i.t,x:i.x};if(i.y!==undefined)o.y=i.y;if(i.w)o.w=1;if(i.f)o.f=1;if(i.q)o.q=i.q;return o;})});
 function readCode(s,pre){ s=s.replace(/\s+/g,''); if(!s.startsWith(pre))return null; try{return dec(s.slice(pre.length));}catch(e){return null;} }
 
@@ -61,7 +61,10 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+
 const dur=s=>(S.set.pace==='classic'?s:30*Math.pow(s/30,.6))*1000;           // quick mode squeezes 12 hours to about 40 minutes
 const mastered=id=>(S.brewed[id]||0)>=10;
 const yieldOf=id=>{const p=pot(id),k=mastered(id)?1.5:1;return {qty:Math.round(p.qty*k),coins:Math.round(p.coins*k),xp:p.xp};}; // mastery bonus (orig)
-const popMax=()=>50+S.items.reduce((a,i)=>a+cat(i.t).pop,0)+WALLS[S.wall][3]+FLOORS[S.floor][3]+DOORS[S.door][3]+BACKS[S.back][3];
+const popMax=()=>50+S.items.reduce((a,i)=>a+cat(i.t).pop,0)+WALLS[S.wall][3]+FLOORS[S.floor][3]+DOORS[S.door][3]+BACKS[S.back][3]+WEATHER[S.sky][3];
+/* Surprise Me picks a new sky every four minutes, never the same twice running. */
+const SKIES=Object.keys(WEATHER).filter(k=>k!=='random');
+function skyNow(){ const k=V().sky||'clear';if(k!=='random')return k; const n=Math.floor(Date.now()/240e3),at=n=>((n*7919+(n>>3)*104729)%SKIES.length+SKIES.length)%SKIES.length,a=at(n);return SKIES[a===at(n-1)?(a+1)%SKIES.length:a]; }
 const karmaHearts=()=>Math.min(5,Math.floor(Math.sqrt(S.karma)*2)/2);
 const addIng=(k,n)=>{S.ing[k]=(S.ing[k]||0)+n;};
 const maxCaul=()=>MAXCAUL.filter(l=>l<=level()).length;
@@ -214,7 +217,7 @@ function wallMat(c,w,x){ w?c.transform(1,.5,0,1,(x+.5)*40,(x+.5)*20-74):c.transf
 function drawRoomShell(){
   const r=V(),N=r.N,q=Math.min(R.q,N>9?2:2.5),bw=N*80+120,bh=N*40+WALLH+90; if(!roomC)roomC=document.createElement('canvas');roomC.width=bw*q;roomC.height=bh*q;roomC.bw=bw;roomC.bh=bh;
   const c=roomC.getContext('2d');c.setTransform(q,0,0,q,bw/2*q,(WALLH+40)*q);
-  const lawn={night:'#2f6a3a',dusk:'#5a7a3a',forest:'#2a6a34',snow:'#e8f2fa',candy:'#7ad08a'}[r.back];
+  const lawn={night:'#2f6a3a',dusk:'#5a7a3a',forest:'#2a6a34',snow:'#e8f2fa',candy:'#7ad08a',sunny:'#5cab44',sea:'#d8bc78',autumn:'#a8622a',grave:'#3a4a48',castle:'#5f8c4a'}[r.back];
   drawFloor(c,N,r.floor,[lawn]);
   for(const w of[0,1]){c.save();w?c.transform(1,.5,0,1,0,0):c.transform(1,-.5,0,1,-N*40,N*20);wallTex(c,r.wall,N,w);
     c.strokeStyle=OUT;c.lineWidth=2.6;c.strokeRect(0,-WALLH,N*40,WALLH);c.restore();}
@@ -241,7 +244,7 @@ function figure(c,L,o){ const P=o.fx&&FX[o.fx].m?FX[o.fx].m(L):L,f=o.fx?FX[o.fx]
 function render(){
   const c=cx2,cam=R.cam,room=V(),now=Date.now(),t=R.t; c.setTransform(1,0,0,1,0,0);
   if((backT-=1)<0||!backC||backC.k!==room.back||backC.width!==Math.ceil(W)||backC.height!==Math.ceil(H)){backT=9;if(!backC)backC=document.createElement('canvas');if(backC.width!==Math.ceil(W)||backC.height!==Math.ceil(H)){backC.width=Math.ceil(W);backC.height=Math.ceil(H);}backC.k=room.back;drawBackdrop(backC.getContext('2d'),W,H,room.back,t);}
-  c.drawImage(backC,0,0,cv.width,cv.height);
+  c.drawImage(backC,0,0,cv.width,cv.height); const sky=skyNow();c.setTransform(dpr,0,0,dpr,0,0);drawWeather(c,W,H,sky,t,0);
   R.q=clamp(Math.ceil(cam.z*dpr*2)/2,1,3); if(R.dirty||roomQ!==R.q||R.shell!==room){R.shell=room;drawRoomShell();}
   const Z=cam.z*dpr;c.setTransform(Z,0,0,Z,(W/2-cam.x*cam.z)*dpr,(H/2-cam.y*cam.z)*dpr);
   c.drawImage(roomC,-roomC.bw/2,-WALLH-40,roomC.bw,roomC.bh);
@@ -276,6 +279,7 @@ function render(){
   for(const p of R.parts){const[x,y]=P2(p.x,p.y);c.save();c.translate(x+p.ox,y-p.h);drawPart(c,p);c.restore();}
   for(const f of R.floats){const[x,y]=P2(f.x,f.y),k=f.t/1.5;c.save();c.translate(x,y-f.h-k*40);c.globalAlpha=Math.min(1,(1-k)*2.5);c.font='900 15px Coustard, serif';c.textAlign='center';c.lineWidth=4;c.lineJoin='round';c.strokeStyle=OUT;c.strokeText(f.s,0,0);c.fillStyle=f.c;c.fillText(f.s,0,0);
     if(f.ic){const im=icon(f.ic),s=20/Math.max(im.width,im.height);c.drawImage(im,-im.width*s/2,-34,im.width*s,im.height*s);}c.restore();}
+  if(S.set.wx&&!R.edit){c.save();c.setTransform(dpr,0,0,dpr,0,0);drawWeather(c,W,H,sky,t,1);c.restore();}
   const g=tutTarget();if(g&&!R.edit&&!R.visit){c.save();c.translate(g[0],g[1]);arrow(c,0);c.restore();}
 }
 function arrow(c,y){ const b=Math.sin(R.t*6)*6;D(c,`M0,${0}`,0,0);c.save();c.translate(0,y+b);D(c,'M-8,-34L8,-34L8,-16L19,-16L0,4L-19,-16L-8,-16Z','#6fd83a',OUT,2.6);D(c,'M-5,-31L-2,-31L-2,-14L-11,-14Z','rgba(255,255,255,.5)');c.restore(); }

@@ -134,7 +134,9 @@ const cat = t => { const a = CAT[t]; return {t, cat:a[0], name:a[1], coins:a[2],
 const WALLS = {plank:['Timber Planks',0,1,0],plaster:['Cosy Plaster',400,2,4],green:['Green Wall',600,3,6],pink:['Rose Damask',900,5,8],stone:['Castle Stone',1400,7,10],night:['Midnight Stars',2200,10,14],candy:['Candy Stripe',2600,12,15]};
 const FLOORS = {wood:['Worn Boards',0,1,0],check:['Checkerboard',500,3,5],cobble:['Cobblestone',700,4,6],honey:['Honey Parquet',1100,6,8],violet:['Violet Path',1800,9,12],moss:['Mossy Slabs',2000,11,13]};
 const DOORS = {oak:['Oak Door',0,1,0],red:['Red Door',250,2,3],round:['Round Door',800,6,7],iron:['Dungeon Door',1200,9,9],star:['Starry Door',2000,13,13]};
-const BACKS = {night:['Starry Night',0,1,0],dusk:['Rosy Dusk',600,4,5],forest:['Deep Forest',1200,7,8],snow:['Snowy Hills',1600,10,10],candy:['Candy Kingdom',2400,14,14]};
+const BACKS = {night:['Starry Night',0,1,0],dusk:['Rosy Dusk',600,4,5],forest:['Deep Forest',1200,7,8],snow:['Snowy Hills',1600,10,10],candy:['Candy Kingdom',2400,14,14],
+  sunny:['Sunny Meadow',300,2,3],autumn:['Autumn Woods',900,5,7],sea:['Seaside',1400,8,9],grave:['Spooky Graveyard',1900,11,12],castle:['Fairy-Tale Castle',2800,16,16]};
+const WEATHER = {clear:['Clear Skies',0,1,0],random:['Surprise Me',0,1,0],rain:['Gentle Rain',300,2,3],leaves:['Autumn Leaves',450,3,4],snow:['Falling Snow',600,4,5],fireflies:['Fireflies',800,5,6],petals:['Cherry Blossoms',1000,6,8],fog:['Rolling Fog',1200,8,9],storm:['Thunderstorm',1600,9,11],stars:['Shooting Stars',2000,11,13],rainbow:['Rainbow',2500,13,15]};
 const EXPAND = {8:[1500,3],9:[4000,6],10:[9000,10],11:[18000,15],12:[35000,20]};
 const MAXCAUL = [1,4,8,13,18];   // levels at which another cauldron is allowed
 
@@ -197,9 +199,9 @@ const KEEPERS = [
 ];
 const GODMOTHER = {skin:'#ffdcc2',hair:'#eceaf2',top:'#8fb4e8',bot:'#7aa0d8',robe:1,style:'bun',glasses:1,lash:1};
 const NEIGHBORS = [
- {id:'n1',name:'The Bubbling Newt',look:1,lvl:9,seed:11,N:8,wall:'green',floor:'cobble',back:'forest',door:'round'},
- {id:'n2',name:"Goldie's Porridge & Potions",look:12,lvl:12,seed:23,N:9,wall:'pink',floor:'honey',back:'dusk',door:'red'},
- {id:'n3',name:'Count Corkula',look:8,lvl:17,seed:37,N:10,wall:'night',floor:'violet',back:'night',door:'star'},
- {id:'n4',name:'Frost & Sons',look:0,lvl:14,seed:58,N:9,wall:'stone',floor:'check',back:'snow',door:'iron'},
- {id:'n5',name:'The Gingerbread Still',look:2,lvl:21,seed:71,N:10,wall:'candy',floor:'moss',back:'candy',door:'round'},
+ {id:'n1',name:'The Bubbling Newt',look:1,lvl:9,seed:11,N:8,wall:'green',floor:'cobble',back:'forest',door:'round',sky:'fireflies'},
+ {id:'n2',name:"Goldie's Porridge & Potions",look:12,lvl:12,seed:23,N:9,wall:'pink',floor:'honey',back:'sunny',door:'red',sky:'petals'},
+ {id:'n3',name:'Count Corkula',look:8,lvl:17,seed:37,N:10,wall:'night',floor:'violet',back:'grave',door:'star',sky:'storm'},
+ {id:'n4',name:'Frost & Sons',look:0,lvl:14,seed:58,N:9,wall:'stone',floor:'check',back:'snow',door:'iron',sky:'snow'},
+ {id:'n5',name:'The Gingerbread Still',look:2,lvl:21,seed:71,N:10,wall:'candy',floor:'moss',back:'candy',door:'round',sky:'rainbow'},
 ];
