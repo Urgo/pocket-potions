@@ -135,8 +135,10 @@ function stock(){ return V().items.filter(i=>i.q&&i.q.n>0&&cat(i.t).cat==='table
 function wander(c){ const N=V().N,B=R.block||(R.block=blocked());for(let k=0;k<12;k++){const x=rnd(N),y=rnd(N);if(!B.has(x+','+y)){c.path=route(c.x,c.y,x,y);return;}} }
 function goBuy(c,t){ c.tb=t;c.st='go';c.path=route(c.x,c.y,t.x,t.y); }
 function leave(c){ c.st='out';c.path=[...route(c.x,c.y,0,DOORY),[-.4,DOORY+.5]]; if(R.ask===c)R.ask=null; }
+/* XP for one bottle out of n. Whole points are shared out at random in fair proportion, so a table that is topped up forever still pays all its XP. */
+const xpShare=q=>{const v=q.x/q.n,f=Math.floor(v);return f+(Math.random()<v-f?1:0);};
 function drink(c){ const t=c.tb,q=t.q; if(!q||q.n<1)return false; c.pot=q.p; const inv=!!R.visit;
-  if(!inv){ const co=Math.round(q.c/q.n),x=Math.round(q.x/q.n);q.n--;q.c-=co;q.x-=x;c.pay=co*(c.vip?3:1);c.xp=x+(c.vip?1:0);if(q.n<=0)t.q=null; } c.st='drink';c.t=0;c.flip=(t.x-t.y)<(c.x-c.y);return true; }
+  if(!inv){ const co=Math.round(q.c/q.n),x=xpShare(q);q.n--;q.c-=co;q.x-=x;c.pay=co*(c.vip?3:1);c.xp=x+(c.vip?1:0);if(q.n<=0)t.q=null; } c.st='drink';c.t=0;c.flip=(t.x-t.y)<(c.x-c.y);return true; }
 function custStep(c,dt){
   c.t+=dt;c.a=Math.min(1,c.a+dt*3); const f=c.fx?FX[c.fx]:null,moving=move(c,1.8*(f&&f.speed||1),dt);c.moving=moving;
   if(c.fx){c.ft-=dt; if(f.fx&&Math.random()<dt*(f.fx==='rain'||f.fx==='snow'||f.fx==='confetti'?16:5))part(c,f.fx); if(c.ft<=0&&c.st!=='out'){burst(c.x,c.y,'puff',8,40);c.fx=null;}}
@@ -180,7 +182,7 @@ function petStep(it,dt){ const p=R.pets[it.i]||(R.pets[it.i]={x:it.x+.5,y:it.y+.
   p.moving=move(p,.8,dt); if(!p.moving&&(p.wait-=dt)<0){p.wait=3+Math.random()*7;wander(p);} return p; }
 
 /* ---------- time away ---------- */
-function catchUp(ms){ if(ms<60e3||S.tut<7)return; let left=Math.min(ms,12*3600e3)/6000,coins=0,xp=0,n=0; for(const t of S.items){while(t.q&&left>1){const q=t.q,c=Math.round(q.c/q.n),x=Math.round(q.x/q.n);q.n--;q.c-=c;q.x-=x;coins+=c;xp+=x;n++;left--;if(q.n<1)t.q=null;}}
+function catchUp(ms){ if(ms<60e3||S.tut<7)return; let left=Math.min(ms,12*3600e3)/6000,coins=0,xp=0,n=0; for(const t of S.items){while(t.q&&left>1){const q=t.q,c=Math.round(q.c/q.n),x=xpShare(q);q.n--;q.c-=c;q.x-=x;coins+=c;xp+=x;n++;left--;if(q.n<1)t.q=null;}}
   if(n){S.coins+=coins;S.stats.served+=n;ev('serve','',n);awayMsg(ms,n,coins,xp);if(xp)gainXp(xp);} }
 
 /* ---------- main loop ---------- */
@@ -342,7 +344,8 @@ function bindInput(){
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   cv.addEventListener('wheel',e=>{e.preventDefault();if(R.playing)zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*.0015));},{passive:false});
   for(const n of['gesturestart','gesturechange'])document.addEventListener(n,e=>e.preventDefault());   // stops iOS zooming the page itself
-  addEventListener('resize',resize); addEventListener('pagehide',save); document.addEventListener('visibilitychange',()=>{if(document.hidden){save();if(AC)AC.suspend();}else if(AC)AC.resume();});
+  addEventListener('resize',resize); const leave=()=>{if(S&&R.playing)for(const d of[...R.drops])if(d.k!=='trash')take(d);save();}; // nothing left on the floor is lost
+  addEventListener('pagehide',leave); document.addEventListener('visibilitychange',()=>{if(document.hidden){leave();if(AC)AC.suspend();}else if(AC)AC.resume();});
   addEventListener('keydown',e=>{if(e.key==='Escape')acts.close();});
 }
 function zoomAt(sx,sy,k){ const a=toWorld(sx,sy);R.cam.z*=k;clampCam();const b=toWorld(sx,sy);R.cam.x+=a[0]-b[0];R.cam.y+=a[1]-b[1];clampCam(); }
