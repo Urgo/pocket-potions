@@ -36,8 +36,8 @@ function openManage(it){ const p=pot(it.b.p),draw=()=>{ if(!it.b||caulDone(it)){
   R_brew=it; panel(p.name,`<div class="center">${ic('pot:'+p.id,80,100)}<div class="meter" style="width:100%"><u id="m-bar"></u><span id="m-time"></span></div><button class="btn gold" data-act="rush">Finish now ${ic('ui:gem',20)}<span id="m-cost"></span></button><button class="btn plain" data-act="askempty" style="margin-top:26px">Empty the cauldron...</button></div>`,{small:1,live:draw});draw(); }
 let sureAt=0; // the yes button ignores taps for a moment, so a double tap cannot confirm by accident
 function sure(title,text,act,yes,no){ sureAt=performance.now();panel(title,`<div class="center"><p>${text}</p><button class="btn big" data-act="close">${no}</button><button class="btn red" data-act="${act}" style="margin-top:22px">${yes}</button></div>`,{small:1}); }
-function openTable(it){ if(!it.q){toast('An empty table. Bottled potions go here by themselves.');return;} const p=pot(it.q.p);R_brew=it;
-  panel(p.name,`<div class="center">${ic('pot:'+p.id,80,100)}<p>${esc(p.blurb)}.</p><p><b>${it.q.n}</b> bottles left, worth ${coinT(it.q.c)}</p><button class="btn plain" data-act="askclear" style="margin-top:20px">Throw them away...</button></div>`,{small:1}); }
+function openTable(it){ // only a label: tables sit where coins land, so a stray tap must never open a window
+  if(!it.q){float(it,'Empty table','#fff');return;} R.floats.push({x:it.x+.5,y:it.y+.5,h:78,s:POT[it.q.p][0]+': '+it.q.n+' left',c:'#fff',t:0}); }
 
 /* ---------- shop ---------- */
 const TABS=[['ing','Ingredients','ing:thorn'],['cauldron','Cauldrons','item:cauldron'],['table','Tables','item:table'],['plant','Plants','item:p_thorn'],['pet','Pets','item:dragon'],['decor','Decor','item:pumpkin'],['rug','Rugs','item:rugr'],['wall','Wall decor','item:window'],['paper','Wallpaper','wall:pink'],['floor','Floors','floor:honey'],['door','Doors','door:oak'],['back','Backdrops','back:dusk'],['sky','Weather','ui:cloud'],['grow','Expansion','ui:home']];
@@ -60,9 +60,9 @@ function placeNew(t,src){ const it={i:S.next++,t,isNew:1,src},p=freeSpot(it); if
   $('veil').hidden=true;R.edit=1;S.items.push(it);if(cat(t).cat==='pet')R.pets[it.i]={x:it.x+.5,y:it.y+.5,wait:3};R.sel=it;R.from=null;relayout();modeUI();editBar(); }
 function editBar(){ if(!R.edit)return; const s=R.sel;let h;
   if(!s)h=`<p>Drag anything to move it, or tap to select.</p><div class="row"><button class="btn plain" data-act="storage">${ic('ui:save',22)}Storage</button><button class="btn" data-act="done">Done</button></div>`;
-  else{const a=cat(s.t),ok=selOK();h=`<p>${esc(a.name)}</p><div class="row">${a.cat==='wall'||a.cat==='rug'||a.cat==='pet'?'':'<button class="btn plain" data-act="flip">Flip</button>'}${s.isNew?`<button class="btn" data-act="place" ${ok?'':'disabled'}>${ok?'Place':'Blocked'} ${s.src==='buy'?price(a.coins,a.gems):''}</button><button class="btn red" data-act="unplace">Cancel</button>`:`<button class="btn plain" data-act="store">Store</button><button class="btn red" data-act="sell">Sell ${price(Math.floor(a.coins/2),Math.floor(a.gems/2))}</button><button class="btn" data-act="desel" ${ok?'':'disabled'}>${ok?'OK':'Blocked'}</button>`}</div>`;}
+  else{const a=cat(s.t),ok=selOK();h=`<p>${esc(a.name)}</p><div class="row">${a.cat==='wall'||a.cat==='rug'||a.cat==='pet'?'':'<button class="btn plain" data-act="flip">Flip</button>'}${s.q&&!s.isNew?'<button class="btn plain" data-act="askclear">Clear bottles</button>':''}${s.isNew?`<button class="btn" data-act="place" ${ok?'':'disabled'}>${ok?'Place':'Blocked'} ${s.src==='buy'?price(a.coins,a.gems):''}</button><button class="btn red" data-act="unplace">Cancel</button>`:`<button class="btn plain" data-act="store">Store</button><button class="btn red" data-act="sell">Sell ${price(Math.floor(a.coins/2),Math.floor(a.gems/2))}</button><button class="btn" data-act="desel" ${ok?'':'disabled'}>${ok?'OK':'Blocked'}</button>`}</div>`;}
   if($('editbar').innerHTML!==h){$('editbar').innerHTML=h;paint($('editbar'));} }
-function busyItem(i){ if(i.b){toast('That cauldron is busy. Finish the brew first.');return true;} if(i.q){toast('Sell or clear those bottles first.');return true;} if(cat(i.t).cat==='cauldron'&&count('cat:cauldron')<2){toast('You need at least one cauldron!');return true;} if(i.hatch&&!hatched(i)){toast('Let the egg hatch first.');return true;} return false; }
+function busyItem(i){ if(i.b){toast('That cauldron is busy. Finish the brew first.');return true;} if(i.q){toast('Clear the bottles first, or let them sell.');return true;} if(cat(i.t).cat==='cauldron'&&count('cat:cauldron')<2){toast('You need at least one cauldron!');return true;} if(i.hatch&&!hatched(i)){toast('Let the egg hatch first.');return true;} return false; }
 const removeSel=()=>{ S.items=S.items.filter(i=>i!==R.sel);R.sel=null;relayout();editBar(); };
 
 /* ---------- quests, messages ---------- */
@@ -116,9 +116,9 @@ const acts={
  buying(k){ const g=ING[k];if(pay(g[1]*3,g[2]*3)){addIng(k,3);toast('+3 '+g[0]);save();openShop();} },
  rush(){ const i=R_brew;if(!i||!i.b)return;const free=S.tut===4;if(free||pay(0,rushCost(i))){i.b.e=Date.now()-1;acts.close();save();} },
  askempty(){ if(R_brew&&R_brew.b)sure('Empty the cauldron?',`Your ${esc(POT[R_brew.b.p][0])} and its ingredients will be lost.`,'cancelbrew','Yes, empty it','Keep brewing'); },
- askclear(){ if(R_brew&&R_brew.q)sure('Throw them away?',`${R_brew.q.n} bottles of ${esc(POT[R_brew.q.p][0])} will be lost.`,'clear','Yes, throw them away','Keep them'); },
+ askclear(){ R_brew=R.sel;if(R_brew&&R_brew.q)sure('Throw them away?',`${R_brew.q.n} bottles of ${esc(POT[R_brew.q.p][0])} will be lost.`,'clear','Yes, throw them away','Keep them'); },
  cancelbrew(){ if(performance.now()-sureAt<600)return; if(R_brew)R_brew.b=null;acts.close();save(); },
- clear(){ if(performance.now()-sureAt<600)return; if(R_brew)R_brew.q=null;acts.close();save(); },
+ clear(){ if(performance.now()-sureAt<600)return; if(R_brew)R_brew.q=null;acts.close();editBar();save(); },
  buy(t){ const a=cat(t);if(a.lvl<=level()&&afford(a.coins,a.gems))placeNew(t,'buy'); },
  place(){ const s=R.sel,a=cat(s.t);if(!selOK())return; if(s.src==='buy'){if(!pay(a.coins,a.gems))return;}else{S.inv[s.t]--;if(S.inv[s.t]<1)delete S.inv[s.t];sfx('plop');}
    const src=s.src;delete s.isNew;delete s.src;if(a.cat==='plant')s.at=Date.now()+dur(a.o.every);if(a.cat==='pet'){if(src==='buy')s.hatch=Date.now()+dur(a.o.egg);s.at=(s.hatch||Date.now())+dur(a.o.every);}

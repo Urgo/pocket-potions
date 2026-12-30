@@ -302,7 +302,7 @@ function tutTarget(){ if(!S||S.tut>=TUT.length)return null; const I=f=>S.items.f
 /* ---------- picking and pointer input ---------- */
 function hit(wx,wy,pad){
   let best=null,bd=-1e9; const test=(o,x,y,hw,top,bot,d)=>{if(wx>x-hw-pad&&wx<x+hw+pad&&wy>y-top-pad&&wy<y+bot+pad&&d>bd){best=o;bd=d;}};
-  if(!R.edit){ for(const d of R.drops){const[x,y]=P2(d.x,d.y);test({k:'drop',o:d},x,y,14,28,6,1e4-Math.hypot(wx-x,wy-y+12));} if(best)return best;
+  if(!R.edit){ for(const d of R.drops){const[x,y]=P2(d.x,d.y);const e=pad*2.2;test({k:'drop',o:d},x,y,14+e,28+e,6+e,1e4-Math.hypot(wx-x,wy-y+12));}   // generous, and always wins over furniture if(best)return best;
     for(const o of R.cust)if(o.st==='ask'){const[x,y]=P2(o.x,o.y);test({k:'cust',o},x,y,20,158,4,5e3);} if(best)return best; }
   for(const i of V().items){ const a=cat(i.t); if(a.cat==='wall'){if(R.edit){const x=(i.x+.5)*40*(i.w?1:-1),y=(i.x+.5)*20-74;test({k:'item',o:i},x,y,19,34,34,-50);}continue;}
     if(a.cat==='rug'){if(R.edit){const[x,y]=P2(i.x+.5,i.y+.5);if(Math.abs(wx-x)/40+Math.abs(wy-y)/20<1)test({k:'item',o:i},x,y,40,20,20,-20);}continue;}
@@ -335,10 +335,10 @@ function bindInput(){
   const up=e=>{ ptr.delete(e.pointerId); if(ptr.size)return void(down=null); pinch=0; const d=down;down=null; if(!d||d.mv||!R.playing||e.type==='pointercancel')return;
     const[wx,wy]=toWorld(e.clientX,e.clientY),h=hit(wx,wy,d.touch?8/R.cam.z:2);
     if(R.edit){ if(R.sel&&(!h||h.o===R.sel||R.sel.isNew))dragTo(e.clientX,e.clientY); else if(h)select(h.o); return; }
-    if(performance.now()-(R.swept||-1e9)<250&&!(h&&h.k==='drop'))return;   // the pointer just picked something up; do not also press what is behind it
+    if(performance.now()-(R.swept||-1e9)<400&&!(h&&h.k==='drop'))return;   // the pointer just picked something up; do not also press what is behind it
     if(R.visit){if(h&&h.k==='item'&&h.o.q)toast(POT[h.o.q.p][0]+': '+POT[h.o.q.p][10]);return;}
     if(!h){const x=Math.floor((wx/40+wy/20)/2),y=Math.floor((wy/20-wx/40)/2);R.ask=null;if(x>=0&&y>=0&&x<S.N&&y<S.N)R.keeper.path=route(R.keeper.x,R.keeper.y,x,y);return;}
-    if(h.k==='drop')take(h.o);else if(h.k==='cust'){R.ask=R.ask===h.o?null:h.o;if(R.ask){sfx('tap');toast('They want '+POT[h.o.want][0]+'. Tap it on its table for triple coins!');}}else tapItem(h.o); };
+    if(h.k==='drop'){take(h.o);R.swept=performance.now();}else if(h.k==='cust'){R.ask=R.ask===h.o?null:h.o;if(R.ask){sfx('tap');toast('They want '+POT[h.o.want][0]+'. Tap it on its table for triple coins!');}}else tapItem(h.o); };
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   cv.addEventListener('wheel',e=>{e.preventDefault();if(R.playing)zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*.0015));},{passive:false});
   for(const n of['gesturestart','gesturechange'])document.addEventListener(n,e=>e.preventDefault());   // stops iOS zooming the page itself
