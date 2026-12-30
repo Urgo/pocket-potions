@@ -17,6 +17,9 @@ const ING = {
   nettle:  ['Singing Nettle',42,0,'Singing Nettles',13,1200,13],
   clover:  ['Lucky Clover',38,0,'Lucky Clover Patch',12,1100,14],
   bella:   ['Belladonna',48,0,'Belladonna Bush',15,1500,16],
+  lily:    ['Star Lily',60,0,'Star Lily Bed',18,1800,43],
+  dfruit:  ['Dragon Fruit',75,0,'Dragon Fruit Vine',22,2100,59],
+  orchid:  ['Ghost Orchid',90,0,'Ghost Orchid Pot',26,2400,74],
   amulet:  ['Enchanted Amulet',0,0],
   petal:   ['Rose Petals',0,1],
   moth:    ['Mothballs',0,1],
@@ -69,6 +72,18 @@ const POT = {
   cloud9: ['Cloud Nine',0,34,21600,{fairy:5,nettle:3},66,2800,62,0,'#bfe6ff','Heavenly, with a light breeze'],
   prism:  ['Rainbow Rinse',0,37,28800,{fire:3,sundew:3,clover:3,violet:3},84,3800,80,1,'#ff8ad0','Every color, one at a time'],
   starry: ['Starlight Supreme',0,40,43200,{fairy:5,moon:5,bella:3,amulet:3},100,5200,110,4,'#3f48b8','Out of this world'],
+  siren:  ['Siren Song',0,43,14400,{lily:4,violet:3},70,4600,100,1,'#3fc8b0','Splendid voice, slippery tail'],
+  viking: ['Viking Vigor',0,47,21600,{mandrake:5,wolf:4,lily:2},80,5600,120,3,'#c98a4a','Will row for snacks'],
+  pump:   ['Pumpkin Punch',0,51,7200,{lily:3,fire:3},56,4400,90,0,'#f08a28','Round, orange and pleased about it'],
+  titan:  ['Tiny Titan Tonic',0,55,28800,{lily:4,clover:4,shroom:3},92,7600,155,2,'#6ac05a','Small. Extremely strong. Small'],
+  gum:    ['Bubblegum Bliss',0,59,14400,{dfruit:4,nettle:3},76,6600,135,3,'#ff9ac8','Chewy, with a good bounce'],
+  dragon: ['Dragon Draught',0,64,36000,{dfruit:5,fire:4,amulet:3},104,9800,195,4,'#4aa84a','Please mind the curtains'],
+  zap:    ['Lightning Lemonade',0,69,10800,{dfruit:3,sundew:4,lily:2},72,7400,150,1,'#ffe84a','Arrived before you poured it'],
+  royal:  ['Royal Reserve',0,74,28800,{orchid:4,clover:4,fairy:3},100,11000,210,0,'#8a2f9c','One would like another'],
+  frostf: ['Frostfire Fizz',0,80,21600,{orchid:4,fire:3,moon:4},90,10600,200,2,'#7ad8f0','Hot head, cold feet'],
+  lunar:  ['Lunar Latte',0,86,36000,{orchid:5,lily:4,bella:3},112,14000,260,3,'#c9cbe8','One small sip'],
+  child:  ['Second Childhood',0,93,28800,{orchid:4,dfruit:4,violet:4},106,14600,270,0,'#ffb45a','Are we there yet?'],
+  phil:   ["Philosopher's Punch",0,100,43200,{orchid:6,dfruit:5,lily:5,amulet:5},130,21000,380,4,'#ffc83a','The answer. Nobody recalls the question'],
   cupid:  ['Cupid Potion',1,2,600,{petal:3},20,400,10,0,'#ff4d6d','Wings, bow and bad aim'],                    // recipe (orig)
   granny: ['Granny Potion',1,3,900,{moth:3},22,460,11,1,'#c9b8e8','Instant grandmother'],                       // recipe (orig)
   diver:  ['Diver Potion',1,4,1200,{seaweed:3},24,520,12,3,'#1fa3a3','Twenty thousand leagues under the shop'],
@@ -122,6 +137,16 @@ const CAT = {
   well:       ['decor','Wishing Well',18000,0,33,36],
   hoard:      ['decor',"Dragon's Hoard",24000,0,36,42],
   crystree:   ['decor','Crystal Tree',32000,0,40,50],
+  aquarium:   ['decor','Bubbling Aquarium',45000,0,44,55],
+  gramo:      ['decor','Singing Gramophone',55000,0,49,60],
+  rocket:     ['decor','Broomstick Rocket',68000,0,57,66],
+  gargoyle:   ['decor','Polite Gargoyle',80000,0,62,72],
+  harp:       ['decor','Golden Harp',95000,0,67,78],
+  icethrone:  ['decor','Ice Throne',110000,0,72,84],
+  volcano:    ['decor','Pocket Volcano',130000,0,77,92],
+  galaxy:     ['decor','Captured Galaxy',160000,0,84,100],
+  portal:     ['decor','Mysterious Portal',200000,0,91,115],
+  statue:     ['decor','Golden Statue of You',300000,0,98,140],
   snowman:    ['decor','Snowman',600,0,1,8,{season:'winter'}],
   fir:        ['decor','Festive Fir',1200,0,2,12,{season:'winter'}],
   cane:       ['decor','Candy Cane Lamp',900,0,2,9,{season:'winter'}],
@@ -157,8 +182,9 @@ const CAT = {
   dragon:     ['pet','Baby Dragon',0,20,9,22,{egg:7200,every:1200,n:3}],
   phoenix:    ['pet','Phoenix',0,28,14,30,{egg:14400,every:1200,n:4}],
 };
-// Trophies: one for every fifth level, up to level 50. They cannot be bought or sold.
-const AWARDS = [['Bronze Flask','flask','#c98a4a'],['Silver Flask','flask','#c3ccd9'],['Golden Cup','cup','#f5b82e'],['Diamond Cup','cup','#8fe0f8'],['Ruby Star','star','#e0405a'],['Emerald Star','star','#3fb870'],['Royal Crown','crown','#f5b82e'],['Amethyst Heart','heart','#a05ae0'],['Golden Dragon Egg','egg','#f0b428'],['Rainbow Flask','flask','#ff8ad0']];
+// Trophies: one for every fifth level, up to level 100. They cannot be bought or sold.
+const AWARDS = [['Bronze Flask','flask','#c98a4a'],['Silver Flask','flask','#c3ccd9'],['Golden Cup','cup','#f5b82e'],['Diamond Cup','cup','#8fe0f8'],['Ruby Star','star','#e0405a'],['Emerald Star','star','#3fb870'],['Royal Crown','crown','#f5b82e'],['Amethyst Heart','heart','#a05ae0'],['Golden Dragon Egg','egg','#f0b428'],['Rainbow Flask','flask','#ff8ad0'],
+ ['Sapphire Star','star','#4a7ae8'],['Emerald Heart','heart','#3fb870'],['Jade Dragon Egg','egg','#4ab88a'],['Obsidian Cup','cup','#5a566c'],['Frost Dragon Egg','egg','#a9def5'],['Sunset Flask','flask','#ff8a4a'],['Rose Gold Cup','cup','#f0a898'],['Midnight Star','star','#5a4ab8'],['Crimson Dragon Egg','egg','#d0303f'],["Legend's Cup",'cup','#ffd84a']];
 AWARDS.forEach((a,i)=>{CAT['award'+(i+1)]=['decor',a[0]+' Trophy',0,0,(i+1)*5,10+i*5,{award:1,shape:a[1],c:a[2]}];});
 // Month and day each season opens and closes. Anything bought is kept for good.
 const SEASONS = {winter:['Winter',[12,1],[1,15]],valentine:['Valentine\u2019s',[2,1],[2,29]],spring:['Spring',[3,15],[4,30]],summer:['Summer',[6,1],[8,31]],halloween:['Halloween',[10,1],[11,5]]};
@@ -167,16 +193,18 @@ for (const k in ING) if (ING[k][3]) CAT['p_'+k] = ['plant', ING[k][3], ING[k][4]
 const cat = t => { const a = CAT[t]; return {t, cat:a[0], name:a[1], coins:a[2], gems:a[3], lvl:a[4], pop:a[5], o:a[6]||{}}; };
 
 // Surfaces: id: [name, coins, level, popularity]
-const WALLS = {plank:['Timber Planks',0,1,0],plaster:['Cosy Plaster',400,2,4],green:['Green Wall',600,3,6],pink:['Rose Damask',900,5,8],stone:['Castle Stone',1400,7,10],night:['Midnight Stars',2200,10,14],candy:['Candy Stripe',2600,12,15]};
-const FLOORS = {wood:['Worn Boards',0,1,0],check:['Checkerboard',500,3,5],cobble:['Cobblestone',700,4,6],honey:['Honey Parquet',1100,6,8],violet:['Violet Path',1800,9,12],moss:['Mossy Slabs',2000,11,13]};
-const DOORS = {oak:['Oak Door',0,1,0],red:['Red Door',250,2,3],round:['Round Door',800,6,7],iron:['Dungeon Door',1200,9,9],star:['Starry Door',2000,13,13]};
+const WALLS = {plank:['Timber Planks',0,1,0],plaster:['Cosy Plaster',400,2,4],green:['Green Wall',600,3,6],pink:['Rose Damask',900,5,8],stone:['Castle Stone',1400,7,10],night:['Midnight Stars',2200,10,14],candy:['Candy Stripe',2600,12,15],bamboo:['Bamboo Grove',30000,38,22],gold:['Golden Damask',50000,52,28],scale:['Mermaid Scales',90000,71,36],cosmos:['Swirling Cosmos',150000,87,45]};
+const FLOORS = {wood:['Worn Boards',0,1,0],check:['Checkerboard',500,3,5],cobble:['Cobblestone',700,4,6],honey:['Honey Parquet',1100,6,8],violet:['Violet Path',1800,9,12],moss:['Mossy Slabs',2000,11,13],marble:['Royal Marble',35000,41,22],ice:['Frozen Lake',65000,61,30],lava:['Cooled Lava',100000,78,38],goldf:['Golden Tiles',180000,95,50]};
+const DOORS = {oak:['Oak Door',0,1,0],red:['Red Door',250,2,3],round:['Round Door',800,6,7],iron:['Dungeon Door',1200,9,9],star:['Starry Door',2000,13,13],heart:['Sweetheart Door',30000,46,20],gold:['Golden Gate',120000,82,36]};
 const BACKS = {night:['Starry Night',0,1,0],dusk:['Rosy Dusk',600,4,5],forest:['Deep Forest',1200,7,8],snow:['Snowy Hills',1600,10,10],candy:['Candy Kingdom',2400,14,14],
-  sunny:['Sunny Meadow',300,2,3],autumn:['Autumn Woods',900,5,7],sea:['Seaside',1400,8,9],grave:['Spooky Graveyard',1900,11,12],castle:['Fairy-Tale Castle',2800,16,16]};
-const WEATHER = {clear:['Clear Skies',0,1,0],random:['Surprise Me',0,1,0],rain:['Gentle Rain',300,2,3],leaves:['Autumn Leaves',450,3,4],snow:['Falling Snow',600,4,5],fireflies:['Fireflies',800,5,6],petals:['Cherry Blossoms',1000,6,8],fog:['Rolling Fog',1200,8,9],storm:['Thunderstorm',1600,9,11],stars:['Shooting Stars',2000,11,13],rainbow:['Rainbow',2500,13,15]};
+  sunny:['Sunny Meadow',300,2,3],autumn:['Autumn Woods',900,5,7],sea:['Seaside',1400,8,9],grave:['Spooky Graveyard',1900,11,12],castle:['Fairy-Tale Castle',2800,16,16],moon:['On the Moon',60000,50,30],deep:['Bottom of the Sea',110000,70,40]};
+const WEATHER = {clear:['Clear Skies',0,1,0],random:['Surprise Me',0,1,0],rain:['Gentle Rain',300,2,3],leaves:['Autumn Leaves',450,3,4],snow:['Falling Snow',600,4,5],fireflies:['Fireflies',800,5,6],petals:['Cherry Blossoms',1000,6,8],fog:['Rolling Fog',1200,8,9],storm:['Thunderstorm',1600,9,11],stars:['Shooting Stars',2000,11,13],rainbow:['Rainbow',2500,13,15],aurora:['Northern Lights',25000,35,22],bubbles:['Rising Bubbles',50000,54,28],confetti:['Endless Confetti',120000,90,40]};
 const EXPAND = {8:[1500,3],9:[4000,6],10:[9000,10],11:[18000,15],12:[35000,20],13:[60000,26],14:[100000,33]};
-const MAXCAUL = [1,4,8,13,18,26,34];   // levels at which another cauldron is allowed
+const MAXCAUL = [1,4,8,13,18,26,34,45,60];   // levels at which another cauldron is allowed
 
-const xpFor = L => L <= 1 ? 0 : Math.round(2.4*(L-1)**2.15 + 4*(L-1));   // total XP needed to be level L
+const xpEarly = L => L <= 1 ? 0 : 2.4*(L-1)**2.15 + 4*(L-1);
+const xpFor = L => Math.round(xpEarly(L) + (L > 12 ? 17.6*(L-12)**1.9 : 0));   // total XP needed to be level L
+const CURVE = 2;   // saves from before the longer climb are converted, keeping level and progress
 
 // Quests: id, title, level, story, finish text, [kind, arg, count, label], [coins, xp, gems]
 const QUESTS = [
@@ -206,6 +234,16 @@ const QUESTS = [
  ['q24','Collector of Curiosities',15,"I'd love to see you master a good handful of recipes. A mastered potion pays half as much again.","I taught you everything I know. You then read the instructions, which I never did.",['master','',6,'Master recipes'],[4000,60,6]],
  ['q25','The Frog Chorus',19,"Fourteen princesses are waiting at the pond, and there's only one frog.","That's supply sorted. Now they'd like them a bit taller.",['brew','prince',3,'Brew Prince Potion'],[4000,80,5]],
  ['q26','Grand Emporium',20,"You had a leaky roof and one cauldron when you started. Look at this place now.","The keys are yours for good, dear. I'm off to the seaside.",['serve','',1500,'Serve customers in all'],[10000,150,20]],
+ ['q27','A Change of Air',15,"I put my toe in the sea last week and it was delightful. Have you ever thought about a second shop?","Sand in the till already. That's how you know it's going well.",['shops','',2,'Run shops'],[6000,60,8]],
+ ['q28','Things That Go Bump',24,"The manor's ghost has quit over pay. They need someone to rattle the chains by Friday.","The new ghost is very keen. Perhaps too keen.",['brew','ghost',4,'Brew Ghostly Gulp'],[9000,190,6]],
+ ['q29','Up the Beanstalk',30,"Jack has sold another cow. We'd best send somebody of the right height to talk to the giant.","They've started a basketball team.",['brew','beanst',4,'Brew Beanstalk Broth'],[15000,320,7]],
+ ['q30','A Royal Address',31,"The castle has a corner going spare, and the Queen is sick of fetching her own potions.","She's asked for a loyalty card.",['shops','',3,'Run shops'],[25000,350,12]],
+ ['q31','Reach for the Stars',40,"The stargazers have found a gap in the sky and would like someone to fill in.","Nobody can tell. One of them winks, but so did the last one.",['brew','starry',4,'Brew Starlight Supreme'],[40000,600,10]],
+ ['q32','One Giant Leap',51,"They tell me there's no shop on the moon. None at all. I couldn't sleep.","Very quiet up here, isn't it? The rent is nothing.",['shops','',4,'Run shops'],[90000,900,20]],
+ ['q33','Here Be Dragons',64,"The dragon has gone on holiday and the princess has nobody to be rescued from.","She has rescued the knight. They're all having tea.",['brew','dragon',5,'Brew Dragon Draught'],[120000,1300,15]],
+ ['q34','Twenty Thousand Tables',71,"The octopus down there could carry eight trays at once. Only think of it.","He's employee of the month. He's asked for eight badges.",['shops','',5,'Run shops'],[200000,1600,25]],
+ ['q35','Master of the Craft',85,"I kept a list of everyone who ever learned twenty-five recipes by heart. It was a very short list.","I've added your name, in the good ink.",['master','',25,'Master recipes'],[300000,2400,30]],
+ ['q36','The Last Page',100,"There is one recipe at the very back of the book. I never managed it myself, dear.","Oh, look at that. I always knew it would be you.",['brew','phil',5,"Brew Philosopher's Punch"],[1000000,5000,100]],
 ];
 
 // Customer looks for the figure renderer in art.js
@@ -270,4 +308,13 @@ const ASKS = {
  vip:[['Fussy Customers',"Some folk know exactly what they want. Look for the red mark above their heads, and give it to them.","They tipped! I've framed it."],
   ['The Critics',"There are food critics about. They'll ask for something particular.","Five cauldrons out of five, they said."]],
  gift:[['Something for Next Door',"It's been a while since we popped round to the neighbors. Take a little something.","They sent back a pie. I've had the pie."]],
+};
+
+/* Extra shops. id: [name, price, level, coin multiplier, XP multiplier, brewing time multiplier, blurb, starting look] */
+const SHOPS = {
+ home:['Village Shop',0,1,1,1,1,'Where it all began',{}],
+ sea:['Seaside Stall',15000,15,1.25,1,1,'Holiday crowds pay 25% more coins',{wall:'plaster',floor:'wood',door:'red',back:'sea',sky:'clear'}],
+ castle:['Castle Corner',60000,30,1,1.25,1,'Royal guests bring 25% more XP',{wall:'stone',floor:'check',door:'iron',back:'castle',sky:'clear'}],
+ moon:['Moon Parlor',200000,50,1,1,.75,'Low gravity: potions brew 25% faster',{wall:'night',floor:'cobble',door:'star',back:'moon',sky:'stars'}],
+ deep:['Sunken Shop',500000,70,1.5,1.25,1,'Sunken treasure: 50% more coins and 25% more XP',{wall:'green',floor:'moss',door:'round',back:'deep',sky:'bubbles'}],
 };

@@ -8,12 +8,12 @@ const R={t:0,cust:[],drops:[],parts:[],floats:[],pets:{},keeper:{x:3.5,y:5.5,pat
 const V=()=>R.visit||S;
 
 /* ---------- save data ---------- */
-const NEWS=1;   // raise this when there is something to announce to people who already have a shop
+const NEWS=2;   // raise this when there is something to announce to people who already have a shop
 function newGame(){ return {v:1,name:'My Potion Shop',look:0,coins:800,gems:6,xp:0,pop:20,N:7,wall:'plank',floor:'wood',door:'oak',back:'night',sky:'clear',
   have:{wall:['plank'],floor:['wood'],door:['oak'],back:['night'],sky:['clear','random']},next:10,
   items:[{i:1,t:'cauldron',x:3,y:3},{i:2,t:'table',x:5,y:1},{i:3,t:'p_thorn',x:1,y:1,at:0},{i:4,t:'window',w:0,x:2},{i:5,t:'portrait',w:1,x:3}],
   inv:{},ing:{},brewed:{},done:{},prog:{},stats:{served:0,brews:0,bottled:0,took:0},karma:0,gifts:{},friends:[],daily:'',tut:0,
-  gen:[],gid:0,goals:0,day:{d:'',g:[]},week:{d:'',g:[]},gdays:0,book:{},bookd:{},stars:0,tro:0,news:NEWS,
+  gen:[],gid:0,goals:0,day:{d:'',g:[]},week:{d:'',g:[]},gdays:0,book:{},bookd:{},stars:0,tro:0,news:NEWS,cv:CURVE,loc:'home',rooms:{},deeds:{},
   set:{pace:'quick',spoil:0,sfx:1,music:1,wx:1},last:Date.now()}; }
 const num=(v,a,b,d)=>{v=Number(v);return Number.isFinite(v)?clamp(v,a,b):d;};
 const str=(v,n)=>String(v==null?'':v).slice(0,n);
@@ -31,10 +31,13 @@ function cleanItems(list,N){
 function cleanRoom(o){ const N=Math.floor(num(o.N,7,14,7)), g=(T,v,d)=>own(T,v)?v:d;
   return {name:str(o.name,28)||'A Potion Shop',look:Math.floor(num(o.look,0,KEEPERS.length-1,0)),lvl:Math.floor(num(o.lvl,1,999,1)),stars:Math.floor(num(o.stars,0,999,0)),N,wall:g(WALLS,o.wall,'plank'),floor:g(FLOORS,o.floor,'wood'),door:g(DOORS,o.door,'oak'),back:g(BACKS,o.back,'night'),sky:g(WEATHER,o.sky,'clear'),items:cleanItems(o.items,N)}; }
 const cleanMap=(m,T,max)=>{const o={};if(m&&typeof m==='object')for(const k in m)if(own(T,k)){const v=Math.floor(num(m[k],0,max,0));if(v)o[k]=v;}return o;};
+function convertXp(x,cv){ if(cv===CURVE)return x; const E=l=>Math.round(xpEarly(l));let l=1;while(E(l+1)<=x)l++; const k=(x-E(l))/(E(l+1)-E(l));return xpFor(l)+Math.floor(k*(xpFor(l+1)-xpFor(l))); }   // same level, same share of the way to the next
+const ROOM=['items','next','N','wall','floor','door','back','sky','pop'];   // what each shop has of its own; everything else is shared
+function cleanShop(o){ const r=cleanRoom(o),s={last:num(o.last,0,4e12,Date.now())}; r.next=r.items.length+1;r.pop=num(o.pop,0,1e5,20);for(const k of ROOM)s[k]=r[k];return s; }
 function cleanSave(o){
   if(!o||typeof o!=='object'||!Array.isArray(o.items))return null;
   const b=newGame(), r=cleanRoom(o), s={...b,...r}; delete s.lvl; s.next=s.items.length+1;
-  s.coins=Math.floor(num(o.coins,0,1e9,0));s.gems=Math.floor(num(o.gems,0,1e6,0));s.xp=Math.floor(num(o.xp,0,1e7,0));s.pop=num(o.pop,0,1e5,20);s.karma=Math.floor(num(o.karma,0,1e6,0));
+  s.coins=Math.floor(num(o.coins,0,1e9,0));s.gems=Math.floor(num(o.gems,0,1e6,0));s.xp=convertXp(Math.floor(num(o.xp,0,1e8,0)),o.cv);s.cv=CURVE;s.pop=num(o.pop,0,1e5,20);s.karma=Math.floor(num(o.karma,0,1e6,0));
   const T={wall:WALLS,floor:FLOORS,door:DOORS,back:BACKS,sky:WEATHER};
   for(const k in T)s.have[k]=[...new Set([...b.have[k],...(Array.isArray(o.have&&o.have[k])?o.have[k]:[]).filter(v=>own(T[k],v)),s[k]])];
   s.inv=cleanMap(o.inv,CAT,999);s.ing=cleanMap(o.ing,ING,1e5);s.brewed=cleanMap(o.brewed,POT,1e6);
@@ -44,6 +47,8 @@ function cleanSave(o){
   for(const g of s.gen){const v=Math.floor(num(o.prog&&o.prog[g.id],0,1e9,0));if(v)s.prog[g.id]=v;}
   for(const k of['day','week']){const w=o[k]||{};s[k]={d:str(w.d,10),g:(Array.isArray(w.g)?w.g:[]).slice(0,3).map(cleanGoal).filter(Boolean)};}
   s.gdays=Math.floor(num(o.gdays,0,1e6,0));s.book=cleanMap(o.book,POT,FULLBOOK);s.bookd=cleanMap(o.bookd,POT,1);s.tro=Math.floor(num(o.tro,0,1e4,0));s.news=Math.floor(num(o.news,0,NEWS,0));
+  s.rooms={};s.loc='home';if(o.rooms&&typeof o.rooms==='object')for(const k in SHOPS)if(own(o.rooms,k)&&o.rooms[k]&&Array.isArray(o.rooms[k].items)&&k!==o.loc)s.rooms[k]=cleanShop(o.rooms[k]); if(own(SHOPS,o.loc)&&(o.loc==='home'||s.rooms.home))s.loc=o.loc; if(s.loc==='home')delete s.rooms.home;
+  s.deeds=cleanMap(o.deeds,SHOPS,1);for(const k of[s.loc,...Object.keys(s.rooms)])if(k!=='home')s.deeds[k]=1;
   s.gifts={};if(o.gifts)for(const n of NEIGHBORS)if(o.gifts[n.id])s.gifts[n.id]=str(o.gifts[n.id],10);
   s.friends=(Array.isArray(o.friends)?o.friends:[]).slice(0,12).map(cleanRoom); s.friends.forEach((f,i)=>{const d=o.friends[i]&&o.friends[i].gift;if(d)f.gift=str(d,10);});
   s.daily=str(o.daily,10);s.tut=Math.floor(num(o.tut,0,99,0));
@@ -68,8 +73,9 @@ const level=()=>{let l=1;while(xpFor(l+1)<=S.xp)l++;return l;};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
 const dur=s=>(S.set.pace==='classic'?s:30*Math.pow(s/30,.6))*1000;           // quick mode squeezes 12 hours to about 40 minutes
 const rankOf=id=>{const n=S.brewed[id]||0;return RANKS.filter(r=>n>=r[1]).length;}, mastered=id=>rankOf(id)>0;
+const brewTime=id=>dur(POT[id][3])*SHOPS[S.loc][5];
 const starBonus=()=>1+.1*Math.min(S.stars,20);
-const yieldOf=id=>{const p=pot(id),r=rankOf(id),k=r?RANKS[r-1][2]:1,b=starBonus();return {qty:Math.round(p.qty*(r?1.5:1)),coins:Math.round(p.coins*k*b),xp:Math.ceil(p.xp*b-1e-6)};}; // mastery bonus (orig)
+const yieldOf=id=>{const p=pot(id),r=rankOf(id),k=r?RANKS[r-1][2]:1,b=starBonus(),h=SHOPS[S.loc];return {qty:Math.round(p.qty*(r?1.5:1)),coins:Math.round(p.coins*k*b*h[3]),xp:Math.ceil(p.xp*b*h[4]-1e-6)};}; // mastery bonus (orig)
 const popMax=()=>50+S.items.reduce((a,i)=>a+cat(i.t).pop,0)+WALLS[S.wall][3]+FLOORS[S.floor][3]+DOORS[S.door][3]+BACKS[S.back][3]+WEATHER[S.sky][3];
 /* Surprise Me picks a new sky every four minutes, never the same twice running. */
 const SKIES=Object.keys(WEATHER).filter(k=>k!=='random');
@@ -86,7 +92,7 @@ const rushCost=i=>Math.max(1,Math.ceil((i.b.e-Date.now())/(S.set.pace==='classic
 const time=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return s<60?s+'s':s<3600?Math.floor(s/60)+'m'+(s%60&&s<600?' '+s%60+'s':''):Math.floor(s/3600)+'h'+(Math.floor(s%3600/60)?' '+Math.floor(s%3600/60)+'m':'');};
 const written=()=>{const l=level();return QUESTS.filter(q=>!S.done[q[0]]&&q[2]<=l).slice(0,3);}, activeQuests=()=>[...written(),...S.gen.map(genQuest)];
 function questProg(q){ const[k,a,n]=q[5]; let v=S.prog[q[0]]||0;
-  if(k==='own')v=count(a);else if(k==='size')v=S.N;else if(k==='master')v=Object.keys(S.brewed).filter(mastered).length;else if(k==='serve'&&n>500)v=S.stats.served;
+  if(k==='own')v=count(a);else if(k==='size')v=Math.max(S.N,...Object.values(S.rooms).map(r=>r.N));else if(k==='shops')v=1+Object.keys(S.deeds).length;else if(k==='master')v=Object.keys(S.brewed).filter(mastered).length;else if(k==='serve'&&n>500)v=S.stats.served;
   return Math.min(v,n); }
 function ev(k,a,n=1){ for(const q of activeQuests()){const t=q[5];if(t[0]===k&&(t[1]===''||t[1]===a)){S.prog[q[0]]=(S.prog[q[0]]||0)+n;}}
   for(const d of[...S.day.g,...S.week.g])if(!d.done&&d.k===k&&(!d.a||d.a===a)){d.v+=n;if(d.v>=d.n)goalDone(d);} checkQuests(); }
@@ -125,14 +131,22 @@ const FULLBOOK=2**LOOKS.length-1, bits=n=>{let c=0;for(;n;n>>=1)c+=n&1;return c;
 function sticker(c){ const p=c.pot;if(seen(p,c.L))return; S.book[p]=(S.book[p]||0)|1<<c.L; if(S.book[p]===FULLBOOK&&!S.bookd[p]){S.bookd[p]=1;S.gems+=10;sfx('level');toast(`Every guest has tried ${POT[p][0]}! Page complete: +10 gems.`);} }
 /* Seasons */
 function seasonNow(d=new Date()){ const n=(d.getMonth()+1)*100+d.getDate(); return Object.keys(SEASONS).find(k=>{const[,a,b]=SEASONS[k],x=a[0]*100+a[1],y=b[0]*100+b[1];return x<=y?n>=x&&n<=y:n>=x||n<=y;})||''; }
+/* Extra shops: the one you are in lives directly in S, the others wait in S.rooms and keep brewing and selling. */
+const resetRoom=()=>Object.assign(R,{cust:[],drops:[],pets:{},parts:[],floats:[],sel:null,ask:null,block:null,dirty:1,edit:0,keeper:{x:3.5,y:5.5,path:[]}});
+function goShop(id){ if(id===S.loc||!S.rooms[id]||R.visit)return; const now=Date.now(),out={last:now};for(const k of ROOM)out[k]=S[k]; const r=S.rooms[id];S.rooms[S.loc]=out;delete S.rooms[id];for(const k of ROOM)S[k]=r[k];S.loc=id;
+  resetRoom();modeUI();fit();setPop(0);catchUp(now-r.last);save();checkQuests();toast('Welcome to the '+SHOPS[id][0]+'!'); }
+function openBranch(id){ const s=SHOPS[id];if(!s||id===S.loc||S.rooms[id]||s[2]>level()||!S.deeds[id]&&!pay(s[1],0))return; S.deeds[id]=1;const n=newGame(),L=s[7];
+  S.rooms[id]={items:[{i:1,t:'cauldron',x:3,y:3},{i:2,t:'table',x:5,y:1},{i:3,t:'table',x:5,y:3}],next:4,N:7,wall:L.wall,floor:L.floor,door:L.door,back:L.back,sky:L.sky,pop:40,last:Date.now()};
+  for(const k of['wall','floor','door','back','sky'])if(!S.have[k].includes(L[k]))S.have[k].push(L[k]); acts.close();sfx('level');goShop(id); }
+const readyIn=r=>r.items.filter(caulDone).length;
 /* Grand reopening: levels, coins and room size start again; belongings, gems, ranks, trophies and the guest book stay. */
-function reopen(){ if(level()<REOPEN||R.visit)return; const o=S,n=newGame(),inv={...o.inv}; for(const i of o.items)inv[i.t]=(inv[i.t]||0)+1; for(const i of n.items)if(inv[i.t]){if(!--inv[i.t])delete inv[i.t];}
-  S={...o,items:n.items,next:n.next,inv,N:n.N,xp:0,coins:800+500*(o.stars+1),pop:40,done:{},prog:{},gen:[],stars:o.stars+1,day:{...o.day},last:Date.now()};
+function reopen(){ if(level()<REOPEN||R.visit)return; const o=S,hm=o.rooms.home||o,n=newGame(),inv={...o.inv}; for(const i of[...o.items,...Object.values(o.rooms).flatMap(r=>r.items)])inv[i.t]=(inv[i.t]||0)+1; for(const i of n.items)if(inv[i.t]){if(!--inv[i.t])delete inv[i.t];}
+  S={...o,items:n.items,next:n.next,inv,N:n.N,xp:0,coins:800+500*(o.stars+1),pop:40,done:{},prog:{},gen:[],rooms:{},loc:'home',wall:hm.wall,floor:hm.floor,door:hm.door,back:hm.back,sky:hm.sky,stars:o.stars+1,day:{...o.day},last:Date.now()};
   Object.assign(R,{cust:[],drops:[],pets:{},parts:[],sel:null,ask:null,keeper:{x:3.5,y:5.5,path:[]}});queue.length=0;$('veil').hidden=true;begin();save();sfx('level'); }
 
 /* ---------- actions ---------- */
 function startBrew(it,id){ if(Object.keys(missing(id)).length)return false; const g=POT[id][4];for(const k in g)S.ing[k]-=g[k]; it.b={p:id,s:'stir',n:0,a:0,e:0};sfx('plop');walkTo(it);save();return true; }
-function stir(it){ it.b.n++;sfx('stir');burst(it.x+.5,it.y+.5,'bubble',6,44); if(it.b.n>=3){it.b.s='brew';it.b.a=Date.now();it.b.e=it.b.a+dur(POT[it.b.p][3]);float(it,'Brewing!','#fff');} }
+function stir(it){ it.b.n++;sfx('stir');burst(it.x+.5,it.y+.5,'bubble',6,44); if(it.b.n>=3){it.b.s='brew';it.b.a=Date.now();it.b.e=it.b.a+brewTime(it.b.p);float(it,'Brewing!','#fff');} }
 function bottleUp(it){
   const id=it.b.p;
   if(spoiled(it)){it.b=null;float(it,'Spoiled! Emptied out','#c8e08a');sfx('sad');return;}
@@ -265,7 +279,7 @@ function wallMat(c,w,x){ w?c.transform(1,.5,0,1,(x+.5)*40,(x+.5)*20-74):c.transf
 function drawRoomShell(){
   const r=V(),N=r.N,q=Math.min(R.q,N>9?2:2.5),bw=N*80+120,bh=N*40+WALLH+90; if(!roomC)roomC=document.createElement('canvas');roomC.width=bw*q;roomC.height=bh*q;roomC.bw=bw;roomC.bh=bh;
   const c=roomC.getContext('2d');c.setTransform(q,0,0,q,bw/2*q,(WALLH+40)*q);
-  const lawn={night:'#2f6a3a',dusk:'#5a7a3a',forest:'#2a6a34',snow:'#e8f2fa',candy:'#7ad08a',sunny:'#5cab44',sea:'#d8bc78',autumn:'#a8622a',grave:'#3a4a48',castle:'#5f8c4a'}[r.back];
+  const lawn={night:'#2f6a3a',dusk:'#5a7a3a',forest:'#2a6a34',snow:'#e8f2fa',candy:'#7ad08a',sunny:'#5cab44',sea:'#d8bc78',autumn:'#a8622a',grave:'#3a4a48',castle:'#5f8c4a',moon:'#9a9cb4',deep:'#8a9a6a'}[r.back];
   drawFloor(c,N,r.floor,[lawn]);
   for(const w of[0,1]){c.save();w?c.transform(1,.5,0,1,0,0):c.transform(1,-.5,0,1,-N*40,N*20);wallTex(c,r.wall,N,w);
     c.strokeStyle=OUT;c.lineWidth=2.6;c.strokeRect(0,-WALLH,N*40,WALLH);c.restore();}
