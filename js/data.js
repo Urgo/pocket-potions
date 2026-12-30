@@ -61,6 +61,14 @@ const POT = {
   shut:   ['Shut-Eye Soup',0,20,43200,{moon:4,bella:3,violet:3},90,2400,52,4,'#6a5bd0','Sweet dreams'],
   brawny: ['Brawny Brew',0,21,10800,{mandrake:4,fire:3},45,1350,28,2,'#c9402e','Biceps on their biceps'],
   tempest:['Tempest Tonic',0,22,28800,{fire:3,nettle:3,violet:3},72,2200,46,1,'#46507a','A storm in a teacup'],
+  ghost:  ['Ghostly Gulp',0,24,14400,{moon:4,bella:2},50,1700,40,1,'#dfe8ff','Boo, and so on'],
+  stone:  ['Stone Cold Soup',0,26,21600,{mandrake:5,shroom:4},64,2250,50,4,'#9a9aa6','Solid as a rock. Is a rock'],
+  thimble:['Thimble Tincture',0,28,7200,{violet:5,fairy:2},44,1650,38,0,'#c58af0','Mind where you step'],
+  beanst: ['Beanstalk Broth',0,30,28800,{clover:5,flax:4,sundew:2},80,3000,66,2,'#58b83a','Fee, fi, fo, thump'],
+  count:  ["The Count's Cordial",0,32,14400,{bella:4,wolf:3},56,2250,52,3,'#8c1030','Prefers the evening shift'],
+  cloud9: ['Cloud Nine',0,34,21600,{fairy:5,nettle:3},66,2800,62,0,'#bfe6ff','Heavenly, with a light breeze'],
+  prism:  ['Rainbow Rinse',0,37,28800,{fire:3,sundew:3,clover:3,violet:3},84,3800,80,1,'#ff8ad0','Every color, one at a time'],
+  starry: ['Starlight Supreme',0,40,43200,{fairy:5,moon:5,bella:3,amulet:3},100,5200,110,4,'#3f48b8','Out of this world'],
   cupid:  ['Cupid Potion',1,2,600,{petal:3},20,400,10,0,'#ff4d6d','Wings, bow and bad aim'],                    // recipe (orig)
   granny: ['Granny Potion',1,3,900,{moth:3},22,460,11,1,'#c9b8e8','Instant grandmother'],                       // recipe (orig)
   diver:  ['Diver Potion',1,4,1200,{seaweed:3},24,520,12,3,'#1fa3a3','Twenty thousand leagues under the shop'],
@@ -107,6 +115,28 @@ const CAT = {
   applest:    ['decor','Poison Apple',0,5,6,12],
   throne:     ['decor','Velvet Throne',3200,0,14,20],
   fountain:   ['decor','Potion Fountain',0,15,12,30],
+  mirror:     ['decor','Honest Mirror',6500,0,24,24],
+  scope:      ['decor','Moon Telescope',8000,0,26,26],
+  carousel:   ['decor','Carousel Horse',11000,0,28,30],
+  goose:      ['decor','Golden Goose',14000,0,30,33],
+  well:       ['decor','Wishing Well',18000,0,33,36],
+  hoard:      ['decor',"Dragon's Hoard",24000,0,36,42],
+  crystree:   ['decor','Crystal Tree',32000,0,40,50],
+  snowman:    ['decor','Snowman',600,0,1,8,{season:'winter'}],
+  fir:        ['decor','Festive Fir',1200,0,2,12,{season:'winter'}],
+  cane:       ['decor','Candy Cane Lamp',900,0,2,9,{season:'winter'}],
+  lovebal:    ['decor','Heart Balloons',600,0,1,8,{season:'valentine'}],
+  chocs:      ['decor','Giant Box of Chocolates',900,0,2,9,{season:'valentine'}],
+  swans:      ['decor','Kissing Swans',1200,0,2,12,{season:'valentine'}],
+  egg:        ['decor','Painted Egg',600,0,1,8,{season:'spring'}],
+  butterfly:  ['decor','Butterfly Jar',900,0,2,9,{season:'spring'}],
+  blossom:    ['decor','Blossom Tree',1200,0,2,12,{season:'spring'}],
+  sandcastle: ['decor','Sandcastle',600,0,1,8,{season:'summer'}],
+  parasol:    ['decor','Beach Umbrella',900,0,2,9,{season:'summer'}],
+  lemonade:   ['decor','Lemonade Stand',1200,0,2,12,{season:'summer'}],
+  tomb:       ['decor','Talkative Tombstone',600,0,1,8,{season:'halloween'}],
+  ghostlamp:  ['decor','Ghost Lantern',900,0,2,9,{season:'halloween'}],
+  battree:    ['decor','Bat Tree',1200,0,2,12,{season:'halloween'}],
   rugr:       ['rug','Red Rug',60,0,1,1,{c:'#b23a3a',d:'#e8b04a'}],
   rugp:       ['rug','Purple Rug',90,0,3,2,{c:'#8a3fb0',d:'#d8a0f0'}],
   rugb:       ['rug','Midnight Rug',130,0,6,3,{c:'#2c4a8c',d:'#ffe07a'}],
@@ -127,7 +157,13 @@ const CAT = {
   dragon:     ['pet','Baby Dragon',0,20,9,22,{egg:7200,every:1200,n:3}],
   phoenix:    ['pet','Phoenix',0,28,14,30,{egg:14400,every:1200,n:4}],
 };
-for (const k in ING) if (ING[k][3]) CAT['p_'+k] = ['plant', ING[k][3], 0, ING[k][4], ING[k][6], 3, {ing:k, every:ING[k][5], n:3}];
+// Trophies: one for every fifth level, up to level 50. They cannot be bought or sold.
+const AWARDS = [['Bronze Flask','flask','#c98a4a'],['Silver Flask','flask','#c3ccd9'],['Golden Cup','cup','#f5b82e'],['Diamond Cup','cup','#8fe0f8'],['Ruby Star','star','#e0405a'],['Emerald Star','star','#3fb870'],['Royal Crown','crown','#f5b82e'],['Amethyst Heart','heart','#a05ae0'],['Golden Dragon Egg','egg','#f0b428'],['Rainbow Flask','flask','#ff8ad0']];
+AWARDS.forEach((a,i)=>{CAT['award'+(i+1)]=['decor',a[0]+' Trophy',0,0,(i+1)*5,10+i*5,{award:1,shape:a[1],c:a[2]}];});
+// Month and day each season opens and closes. Anything bought is kept for good.
+const SEASONS = {winter:['Winter',[12,1],[1,15]],valentine:['Valentine\u2019s',[2,1],[2,29]],spring:['Spring',[3,15],[4,30]],summer:['Summer',[6,1],[8,31]],halloween:['Halloween',[10,1],[11,5]]};
+// Plants cost coins, or gems for anyone who would rather spend those (o.g).
+for (const k in ING) if (ING[k][3]) CAT['p_'+k] = ['plant', ING[k][3], ING[k][4]*150, 0, ING[k][6], 3, {g:ING[k][4], ing:k, every:ING[k][5], n:3}];
 const cat = t => { const a = CAT[t]; return {t, cat:a[0], name:a[1], coins:a[2], gems:a[3], lvl:a[4], pop:a[5], o:a[6]||{}}; };
 
 // Surfaces: id: [name, coins, level, popularity]
@@ -137,8 +173,8 @@ const DOORS = {oak:['Oak Door',0,1,0],red:['Red Door',250,2,3],round:['Round Doo
 const BACKS = {night:['Starry Night',0,1,0],dusk:['Rosy Dusk',600,4,5],forest:['Deep Forest',1200,7,8],snow:['Snowy Hills',1600,10,10],candy:['Candy Kingdom',2400,14,14],
   sunny:['Sunny Meadow',300,2,3],autumn:['Autumn Woods',900,5,7],sea:['Seaside',1400,8,9],grave:['Spooky Graveyard',1900,11,12],castle:['Fairy-Tale Castle',2800,16,16]};
 const WEATHER = {clear:['Clear Skies',0,1,0],random:['Surprise Me',0,1,0],rain:['Gentle Rain',300,2,3],leaves:['Autumn Leaves',450,3,4],snow:['Falling Snow',600,4,5],fireflies:['Fireflies',800,5,6],petals:['Cherry Blossoms',1000,6,8],fog:['Rolling Fog',1200,8,9],storm:['Thunderstorm',1600,9,11],stars:['Shooting Stars',2000,11,13],rainbow:['Rainbow',2500,13,15]};
-const EXPAND = {8:[1500,3],9:[4000,6],10:[9000,10],11:[18000,15],12:[35000,20]};
-const MAXCAUL = [1,4,8,13,18];   // levels at which another cauldron is allowed
+const EXPAND = {8:[1500,3],9:[4000,6],10:[9000,10],11:[18000,15],12:[35000,20],13:[60000,26],14:[100000,33]};
+const MAXCAUL = [1,4,8,13,18,26,34];   // levels at which another cauldron is allowed
 
 const xpFor = L => L <= 1 ? 0 : Math.round(2.4*(L-1)**2.15 + 4*(L-1));   // total XP needed to be level L
 
@@ -205,3 +241,33 @@ const NEIGHBORS = [
  {id:'n4',name:'Frost & Sons',look:0,lvl:14,seed:58,N:9,wall:'stone',floor:'check',back:'snow',door:'iron',sky:'snow'},
  {id:'n5',name:'The Gingerbread Still',look:2,lvl:21,seed:71,N:10,wall:'candy',floor:'moss',back:'candy',door:'round',sky:'rainbow'},
 ];
+
+/* ---------- things that never run out ---------- */
+// Mastery ranks: name, brews needed, coin multiplier, gems on reaching it, medal colour
+const RANKS = [['Bronze',10,1.5,2,'#c98a4a'],['Silver',30,1.75,4,'#c3ccd9'],['Gold',75,2,8,'#f5b82e'],['Diamond',150,2.5,15,'#8fe0f8']];
+const REOPEN = 22;   // level needed for a grand reopening
+const WHO = ['a nervous giant','the baker','three mice in a trench coat','a retired pirate','the mayor','a very small king','my cousin Mildred','the night watchman','a lost prince','the lighthouse keeper','a traveling circus','the village choir','a troll with good manners','the tooth fairy','a talking goose','the royal tailor'];
+// Endless requests. {w} is who is asking, {p} the potion. [title, story, thanks]
+const ASKS = {
+ brew:[['A Quiet Word',"There's a request from {w} for {p}. No reason was given, and I thought it best not to ask.","It went to {w}, who left by the window."],
+  ['Repeat Business',"Good news, dear. You have a new regular: {w}. The order is {p}, same as last time, only more.","You've been recommended to the whole family. I'm sorry."],
+  ['For a Friend',"This one's from {w}, who wants {p} for a friend. It is always for a friend.","The friend is delighted. The friend was wearing a false mustache."],
+  ['The Big Day',"There's a wedding on Saturday, and {w} is in charge of the drinks. They've settled on {p}.","A lovely service, by all accounts. The cake got up and left."],
+  ['Doctor\u2019s Orders',"The doctor has run out of ideas and prescribed {p}. The patient is {w}.","Full recovery! The doctor is taking the credit."],
+  ['A Bet Is a Bet',"I'm told {w} lost at cards and now has to drink {p} in the town square.","There was applause. They're playing again on Thursday."],
+  ['Lost in the Post',"The last batch never arrived. Would you make {w} some more {p}?","It arrived! So did the first batch. It's a lively house now."],
+  ['Shelf Life',"We're running low on {p}, and {w} has started looking at me in a meaningful way.","Shelves full, and nobody is staring at me any more."]],
+ serve:[['Doors Open',"There's a queue halfway to the bridge. See if you can get through it before supper.","Not one of them asked for a refund. That's a record."],
+  ['Market Day',"The whole valley is in town today, and I may have put up a sign.","I've taken the sign down. My feet hurt just watching you."],
+  ['Word of Mouth',"The gossip says you're the best in the kingdom. I should know, I started it.","It's officially true now. Well done."]],
+ earn:[['The Roof Again',"That drip is back, and the roofer only takes coins. Put a little by, would you?","Fixed! The drip has moved in next door."],
+  ['A Rainy Day',"I like to see a full till. It helps me sleep.","I slept like a log. A rich one."],
+  ['Tax Season',"The Sheriff is due, and he does love counting.","He counted twice and went away happy."]],
+ harvest:[['Bare Cupboards',"I looked in the pantry and it echoed. Pick us a few things.","That's better. I can't shut the door."],
+  ['Pruning Season',"Those plants are getting ideas. Keep them busy.","They look much calmer now. One of them waved."]],
+ clean:[['Company\u2019s Coming',"My sister is visiting, and she runs a finger along things. Have a tidy.","She couldn't find a speck. She was furious."],
+  ['Mind the Floor',"I just stepped on something that apologized.","Spotless. I can see my slippers in it."]],
+ vip:[['Fussy Customers',"Some folk know exactly what they want. Look for the red mark above their heads, and give it to them.","They tipped! I've framed it."],
+  ['The Critics',"There are food critics about. They'll ask for something particular.","Five cauldrons out of five, they said."]],
+ gift:[['Something for Next Door',"It's been a while since we popped round to the neighbors. Take a little something.","They sent back a pie. I've had the pie."]],
+};
